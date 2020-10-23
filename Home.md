@@ -27,7 +27,7 @@ public class AliPayConf extends AliPayConfig {
 
     @Bean
     public AliPayUtils aliPayUtils() {
-        return new AliPayUtils(this);
+        return AliPayUtils.build(this);
     }
 }
 ```
