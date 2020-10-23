@@ -62,31 +62,38 @@ aliPayConfig.setUid("xxx");
 AliPayUtils aliPayUtils = AliPayUtils.build(aliPayConfig);
 ```
 ## HangTool 支付宝当面付API
-这里仅仅介绍最简单的使用方式，更多参数请直接看源码
+这里仅仅介绍最简单的使用方式，更多参数请直接看源码，1和2是用户主动扫描二维码，然后输入密码在支付。3是用户展示自己支付宝APP上的付款二维码进行支付
 ```
-//预下单，如果成功的话，会返回二维码字符串
+//1.预下单，如果成功的话，会返回一个字符串，可通过其他工具类将字符串转换成二维码,用户扫描二维码即可完成支付。根据实际情况选择调用1或者2预下单
 AliPayPrecreateReqParam alipayPrecreateReqParam
         = new AliPayPrecreateReqParam("商户系统订单号", "总价，单位元","订单标题");
 AlipayTradePrecreateResponse alipayTradePrecreateResponse = aliPayUtils.prePay(alipayPrecreateReqParam);
 
-//用户扫码之后 查询支付结果 商户系统订单号与支付宝支付流水号任传其一就好，如都传，以支付宝支付流水号为准
+//2.预下单，调用此方法，支付宝返回一堆HTML表单，将此表单渲染到页面上会看到有二维码，用户扫码完成之后返回到return_url,根据实际情况选择调用1或者2预下单
+AlipayTradePagePayReqParam alipayTradePagePayReqParam = new AlipayTradePagePayReqParam("订单编号", "订单总金额", "订单的一个标题", "订单的描述");
+aliPayUtils.prePagePay(alipayTradePagePayReqParam);
+
+//3.用户出示自己的付款二维码发起支，
+AliPayPayParam aliPayPayParam = new AliPayPayParam("商户系统订单号", "通过扫描用户支付二维码获得的字符串", "订单的一个标题", "订单金额");
+aliPayUtils.pay(aliPayPayParam);
+
+
+//4.用户扫码之后 查询支付结果 商户系统订单号与支付宝支付流水号任传其一就好，如都传，以支付宝支付流水号为准
 AliPayQueryParam aliPayQueryParam = new AliPayQueryParam("商户系统订单号", "支付宝支付流水号");
 aliPayUtils.query(aliPayQueryParam);
 
-//关闭订单
+//5.关闭订单
 AliPayCloseParam aliPayCloseParam = new AliPayCloseParam("商户系统订单号", "支付宝支付流水号");
 aliPayUtils.close(aliPayCloseParam);
 
-//退款，如果涉及到多次退款，则本次退款请求的唯一编号必传，
+//6.退款，如果涉及到多次退款，则本次退款请求的唯一编号必传，
 AliPayRefundParam aliPayRefundParam = new AliPayRefundParam("本次退款请求的唯一编号", "订单编号" ,"支付宝支付流水号" ,"退款金额");
 aliPayUtils.refund(aliPayRefundParam);
 
-//退款结果查询
+//7.退款结果查询
 AliPayRefundQueryParam aliPayRefundQueryParam = new AliPayRefundQueryParam("商户系统订单号","支付宝支付流水号","退款请求的唯一编号");
 aliPayUtils.refundQuery(aliPayRefundQueryParam);
 
-//用户出示自己的付款二维码发起支付
-AliPayPayParam aliPayPayParam = new AliPayPayParam("商户系统订单号", "通过扫描用户支付二维码获得的字符串", "订单的一个标题", "订单金额");
-aliPayUtils.pay(aliPayPayParam);
+
 ```
 
